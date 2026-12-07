@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make Your Move</title>
+<link rel="preload" href="fonts/exo-2-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Exo 2";font-weight:400;src:url(fonts/exo-2-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Exo 2";font-weight:700;src:url(fonts/exo-2-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Exo 2";font-weight:800;src:url(fonts/exo-2-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:700;src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#fff;overflow:hidden}
+#wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#fff}
+#cv{position:absolute;inset:0}
+.layer{position:absolute;left:0;top:0;transform-origin:0 0;transition:opacity .22s ease;background:#fff}
+@media (prefers-reduced-motion:reduce){.layer{transition:none}}
+.t{position:absolute;white-space:nowrap;line-height:1}
+.art{position:absolute;display:block}
+.b{position:absolute;border:0;border-radius:4px;font-family:"Exo 2";font-weight:800;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.b.off{cursor:default}
+.b:focus-visible,.hot:focus-visible{outline:3px solid #013152;outline-offset:2px}
+.hot{position:absolute;background:transparent;border:0;padding:0;cursor:text}.hot.go{cursor:pointer;border-radius:3px}
+.panel{position:absolute;left:0;top:0;width:412px;height:100%;background:#fff;box-shadow:3px 0 6px rgba(0,0,0,.35)}
+.field{position:absolute;border:1px solid #D9D9D9;border-radius:4px;box-sizing:border-box;background:#fff}
+.field.focus{border-color:#B9B9B9}
+.ph.val{color:#716E6E}
+.typing::after{content:"";display:inline-block;width:1.5px;height:20px;background:#013152;margin-left:1px;vertical-align:-3px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tag{position:absolute;background:#F0F0F0;border-radius:3px}
+.ftext{position:absolute;background:#fff;display:flex;align-items:center;justify-content:center;font:400 15.5px 'DM Sans';color:#716E6E;pointer-events:none}
+.hot.fld{cursor:text}
+.fbbg{left:-8px;top:-8px;width:890px;height:418px;object-fit:cover;filter:blur(2px)}
+.sq i.done,.sq.big i.done{background:rgba(2,157,89,.5)}
+.dim2{position:absolute;inset:0;background:rgba(1,49,82,.38)}
+.tb{position:absolute;left:0;right:0;top:0;height:47px;background:#013152;display:flex;align-items:center;padding:0 22px;gap:20px;color:#fff;z-index:2}
+.tbl{font:800 18.5px 'Exo 2';letter-spacing:.5px}.tbm{font:400 18.5px 'DM Sans';opacity:.85;flex:1}
+.sq{display:flex;gap:6px}.sq i{font:800 13.5px/23px 'Exo 2';font-style:normal;width:23px;height:23px;text-align:center;background:rgba(255,255,255,.18);color:#fff}.sq i.on{background:#029D59}
+.sq.big{gap:8px}.sq.big i{width:34px;height:34px;font-size:17px;line-height:34px;background:#013152}.sq.big i.on{background:#029D59}
+.hot{transition:background-color .15s ease,box-shadow .15s ease}
+.hot.go:hover{background:rgba(0,0,0,.13)}
+.hot.go:active{background:rgba(0,0,0,.24)}
+.hot.link:hover{background:rgba(1,49,82,.07)}
+.hot.fld:hover{box-shadow:inset 0 0 0 1px #B5BCC2;border-radius:3px}
+.hot.off{cursor:default}.hot.off:hover{background:transparent}
+.b{transition:filter .15s ease,transform .1s ease}.b:hover{filter:brightness(.88)}.b:active{transform:translateY(1px)}
+.skip:hover{background:rgba(1,49,82,.8)}
+.bike{animation:ride 11s linear infinite;will-change:transform}
+@keyframes ride{from{transform:translateX(-90px)}to{transform:translateX(890px)}}
+@media (prefers-reduced-motion:reduce){.bike{animation:none;transform:translateX(30px)}}
+.mk{position:absolute;width:23px;height:23px;background:#013152;color:#fff;font:800 17px/23px "Exo 2";text-align:center}
+.lbar{position:absolute;background:#C0E6D3;border-radius:4px;overflow:hidden}.lbar i{display:block;height:100%;width:0;background:#029D59;border-radius:4px}
+.label{position:absolute;background:#F6A2AE}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.dim{position:absolute;inset:0;background:rgba(1,49,82,.72)}
+.card{position:absolute;background:#fff;border-radius:4px}
+.icon{position:absolute}
+.vbar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.35)}.vbar i{display:block;height:100%;width:0;background:#029D59}
+.skip{position:absolute;right:16px;bottom:18px;z-index:3;font:700 14px "DM Sans";color:#fff;background:rgba(1,49,82,.55);border:0;border-radius:3px;padding:6px 12px;cursor:pointer}
+.toast{position:absolute;left:50%;bottom:24px;transform:translate(-50%,10px);background:#013152;color:#fff;font:400 15px "DM Sans";padding:10px 16px;border-radius:3px;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.dim3{position:absolute;inset:0;background:rgba(1,49,82,.22)}
+.sub{position:absolute;text-align:center;font:700 16px/1.35 "DM Sans";color:#fff;text-shadow:0 1px 3px rgba(1,49,82,.9)}
+.sub.bad{color:#FAA3B3}
+.tg{position:absolute;width:68px;height:68px;border-radius:50%;border:3px dashed #fff;background:rgba(1,49,82,.18);padding:0;cursor:pointer;box-shadow:0 0 0 2px rgba(1,49,82,.35);transition:background-color .15s,border-color .15s}
+.tg:hover,.tg.hov{background:rgba(250,163,179,.45)}
+.tg.sel{border-color:#FAA3B3}
+.tk{position:absolute;width:44px;height:44px;border:2px solid #fff;background:#013152;color:#fff;font:800 22px/40px "Exo 2";text-align:center;padding:0;cursor:grab;touch-action:none;z-index:4;transition:left .25s ease,top .25s ease,background-color .2s}
+.tk.drag{transition:none;cursor:grabbing;transform:scale(1.08)}
+.tk.pick{background:#FAA3B3;color:#013152}
+.tk.ok{background:#029D59}.tk.bad{background:#EA2430}
+.tk.static{cursor:default;transition:none}
+.tray{position:absolute;left:389px;top:396px;width:300px;height:56px;background:rgba(255,255,255,.18);border-radius:4px}
+.b.off{opacity:.45;pointer-events:none}
+.b.hide{opacity:0;pointer-events:none;transition:opacity .3s}
+.rlabel{position:absolute;display:flex;align-items:center;justify-content:center;font:800 27px "Exo 2";color:#fff;transition:opacity .3s}
+.morel{position:absolute;background:transparent;border:0;color:#fff;font:700 14px "DM Sans";cursor:pointer;border-radius:3px}
+.morel:hover{background:rgba(255,255,255,.12);text-decoration:underline}
+.modal{position:absolute;inset:0;background:rgba(1,49,82,.96);z-index:8;opacity:0;transition:opacity .2s}
+.modal.on{opacity:1}
+.modal img{position:absolute;left:150px;top:16px;height:370px;width:263px;background:#fff;border-radius:3px}
+.modal .flip{position:absolute;left:150px;top:16px;width:263px;height:370px;border:0;background:transparent;cursor:pointer}
+.mx{position:absolute;left:772px;top:10px;width:34px;height:34px;border:0;background:transparent;color:#fff;font:400 26px/34px "DM Sans";cursor:pointer;border-radius:3px}.mx:hover{background:rgba(255,255,255,.12)}
+.mdl{position:absolute;display:flex;align-items:center;justify-content:center;background:#029D59;color:#fff;border-radius:4px;font:800 14px "Exo 2";text-decoration:none}.mdl:hover{filter:brightness(.88)}
+#fs{position:fixed;right:10px;top:10px;width:34px;height:34px;border:0;border-radius:3px;background:rgba(1,49,82,.08);color:#013152;font-size:18px;cursor:pointer;opacity:.5;z-index:9}#fs:hover{opacity:1}
+</style></head><body>
+<div id="wrap"><div id="cv"></div></div>
+<button id="fs" title="Full screen (F)" aria-label="Full screen">&#x26F6;</button>
+<script>{
+const SC={"start": {"w": 874, "h": 402, "html": "<img class=\"art\" src=\"art/start_page.svg\" style=\"left:0;top:0;width:874px;height:402px\" alt=\"Make Your Move\"><img class=\"art bike\" src=\"art/fietser.svg\" alt=\"\" style=\"left:0;top:249px;width:78px;height:65px\"><button class=\"hot go\" data-a=\"go:choose\" aria-label=\"Start\" style=\"left:308px;top:320px;width:258px;height:48px\"></button>"}, "choose": {"w": 874, "h": 402, "html": "<img class=\"art\" id=\"bgimg\" src=\"art/Choose_route1.svg\" style=\"left:0;top:0;width:874px;height:402px\" alt=\"\"><img class=\"art\" id=\"bgimg2\" src=\"art/show_route_on.svg\" alt=\"\" style=\"left:0;top:0;width:874px;height:402px;opacity:0;transition:opacity .25s;pointer-events:none\"><div class=\"ftext\" id=\"ph0\" style=\"left:46px;top:152px;width:258px;height:38px;display:none\"></div><div class=\"ftext\" id=\"ph1\" style=\"left:46px;top:225px;width:258px;height:38px;display:none\"></div><button class=\"hot fld\" data-a=\"type\" style=\"left:44px;top:150px;width:262px;height:42px\" aria-label=\"From\"></button><button class=\"hot fld\" data-a=\"type\" style=\"left:44px;top:223px;width:262px;height:42px\" aria-label=\"To\"></button><button class=\"hot go off\" data-a=\"toast\" style=\"left:44px;top:305px;width:258px;height:48px\" id=\"show\" aria-label=\"Show route\"></button>"}, "route": {"w": 874, "h": 402, "html": "<img class=\"art\" id=\"bgimg\" src=\"art/Your_route.svg\" style=\"left:0;top:0;width:874px;height:402px\" alt=\"\"><button class=\"hot go\" data-a=\"go:loading\" style=\"left:32px;top:305px;width:143px;height:48px\" aria-label=\"Start route\"></button><button class=\"hot go link\" data-a=\"go:choose\" style=\"left:196px;top:314px;width:80px;height:32px\" aria-label=\"Change\"></button>"}, "loading": {"w": 874, "h": 402, "html": "<img class=\"art\" id=\"bgimg\" src=\"art/Loading_page.svg\" style=\"left:0;top:0;width:874px;height:402px\" alt=\"\"><svg class=\"art\" style=\"left:0;top:0\" width=\"874\" height=\"402\" viewBox=\"0 0 874 402\"><rect x=\"254\" y=\"226\" width=\"328\" height=\"14\" fill=\"#fff\"/><path d=\"M261 233H574\" stroke-width=\"5\" stroke-linecap=\"round\" stroke=\"#029D59\" stroke-opacity=\"0.25\"/><path id=\"lb\" d=\"M261 233H574\" stroke-width=\"5\" stroke-linecap=\"round\" stroke=\"#029D59\" pathLength=\"100\" stroke-dasharray=\"0 100\"/></svg><img class=\"art\" id=\"lbike\" src=\"art/fietser_licht.svg\" alt=\"\" style=\"left:217px;top:192px;width:48px;height:40px\">"}, "video": {"w": 1079, "h": 496, "html": "<div class=\"tb\"><span class=\"tbl\">CROSSING __N__ OF 5</span><span class=\"tbm\">__NAME__</span><span class=\"sq\">__SQ__</span></div><button class=\"skip\" id=\"skip\">skip</button><div class=\"vbar\"><i id=\"vb\"></i></div>"}, "choice": {"w": 1079, "h": 496, "html": "<div class=\"dim2\"></div><div class=\"tb\"><span class=\"tbl\">CROSSING __N__ OF 5</span><span class=\"tbm\">__NAME__</span><span class=\"sq\">__SQ__</span></div><div class=\"label\" style=\"left:364px;top:74px;width:356px;height:48px\"><div class=\"t\" data-k=\"cq\" style=\"left:0px;top:6px;width:356px;font-family:'Exo 2';font-weight:800;font-size:27px;color:#fff;text-align:center;letter-spacing:0px;\">WHAT WOULD YOU DO?</div></div><button class=\"b \" data-a=\"pick:wait\" data-k=\"cw\" style=\"left:70px;top:381px;width:237px;height:59px;background:#029D59;color:#fff;font-size:19px\">WAIT</button><button class=\"b \" data-a=\"pick:go\" data-k=\"cg\" style=\"left:780px;top:381px;width:237px;height:59px;background:#029D59;color:#fff;font-size:19px\">GO</button>"}, "order": {"w": 1079, "h": 496, "html": "<div class=\"dim3\"></div><div class=\"tb\"><span class=\"tbl\">CROSSING __N__ OF 5</span><span class=\"tbm\">__NAME__</span><span class=\"sq\">__SQ__</span></div><div class=\"label\" style=\"left:364px;top:66px;width:356px;height:48px\"><div class=\"t\" data-k=\"oq\" style=\"left:0px;top:6px;width:356px;font-family:'Exo 2';font-weight:800;font-size:27px;color:#fff;text-align:center;letter-spacing:0px;\">WHO GOES FIRST?</div></div><div class=\"sub\" id=\"osub\" style=\"left:364px;top:122px;width:356px\">Drag the numbers to the road users</div><div id=\"ord\"></div><button class=\"b off\" data-a=\"check\" data-k=\"ck\" style=\"left:780px;top:381px;width:237px;height:59px;background:#029D59;color:#fff;font-size:19px\">CHECK</button>"}, "reveal": {"w": 1079, "h": 496, "html": "<div class=\"dim3\"></div><div class=\"tb\"><span class=\"tbl\">CROSSING __N__ OF 5</span><span class=\"tbm\">__NAME__</span><span class=\"sq\">__SQ__</span></div><svg class=\"art\" id=\"rv\" style=\"left:0;top:0\" width=\"1079\" height=\"496\" viewBox=\"0 0 1079 496\"></svg><div id=\"rvm\"></div><div class=\"rlabel\" id=\"rl\" style=\"left:70px;top:330px;width:300px;height:44px;opacity:0\"></div><div class=\"sub\" id=\"rsub\" style=\"left:70px;top:382px;width:300px;text-align:left;opacity:0\"></div><button class=\"b hide\" data-a=\"result\" data-k=\"rc\" style=\"left:780px;top:381px;width:237px;height:59px;background:#029D59;color:#fff;font-size:19px\">SEE WHY</button>"}, "intro": {"w": 874, "h": 402, "html": "<div style=\"position:absolute;inset:0;background:#fff\"></div><div style=\"position:absolute;left:70px;top:92px;width:74px;height:74px;background:#013152;color:#fff;font:800 46px/74px 'Exo 2';text-align:center\">__N__</div><div style=\"position:absolute;left:168px;top:88px;font:800 34px/1.05 'Exo 2';color:#013152;white-space:nowrap\">CROSSING __N__ OF 5</div><div style=\"position:absolute;left:168px;top:130px;font:400 22px 'DM Sans';color:#013152\">__NAME__</div><div style=\"position:absolute;left:70px;top:200px;font:400 16px/1.5 'DM Sans';color:#4D6F86;width:420px\">Watch the video closely.<br>At the end you choose: wait or go?</div><div class=\"sq big\" style=\"position:absolute;left:70px;top:278px\">__SQ__</div><button class=\"b \" data-a=\"go:video\" data-k=\"iv\" style=\"left:600px;top:296px;width:200px;height:47px;background:#029D59;color:#fff;font-size:16px\">START VIDEO</button>"}, "good2": {"w": 874, "h": 402, "html": "<img class=\"art fbbg\" src=\"__LAST__\" alt=\"\"><div style=\"position:absolute;inset:0;background:rgba(1,49,82,.74)\"></div><div style=\"position:absolute;left:223px;top:45px;width:428px;height:312px;background:#fff;border-radius:3px\"></div><svg class=\"icon\" style=\"left:405px;top:79px\" width=\"68\" height=\"68\" viewBox=\"-34 -34 68 68\"><circle r=\"34\" fill=\"#029D59\"/><path d=\"M-14 1 L-4 12 L15 -12\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><div class=\"t\" style=\"left:223px;top:162px;width:428px;text-align:center;font:800 24px/1 'Exo 2';color:#013152\">WELL DONE!</div><div class=\"t\" style=\"left:243px;top:203px;width:388px;text-align:center;white-space:normal;font:400 14.5px/17.5px 'DM Sans';color:#4D6E86\">__GOOD__</div><button class=\"b \" data-a=\"next\" data-k=\"fb2g\" style=\"left:308px;top:278px;width:258px;height:48px;background:#029D59;color:#fff;font-size:15px\">NEXT CROSSING</button><button class=\"morel\" data-a=\"card\" style=\"left:223px;top:362px;width:428px;height:30px\">More about this rule&nbsp;&rarr;</button>"}, "wrong2": {"w": 874, "h": 402, "html": "<img class=\"art fbbg\" src=\"__LAST__\" alt=\"\"><div style=\"position:absolute;inset:0;background:rgba(1,49,82,.74)\"></div><div style=\"position:absolute;left:223px;top:45px;width:428px;height:312px;background:#fff;border-radius:3px\"></div><svg class=\"icon\" style=\"left:405px;top:79px\" width=\"68\" height=\"68\" viewBox=\"-34 -34 68 68\"><circle r=\"34\" fill=\"#EA2430\"/><path d=\"M-13 -13 L13 13 M13 -13 L-13 13\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.6\" stroke-linecap=\"round\"/></svg><div class=\"t\" style=\"left:223px;top:162px;width:428px;text-align:center;font:800 24px/1 'Exo 2';color:#013152\">NOT QUITE</div><div class=\"t\" style=\"left:243px;top:203px;width:388px;text-align:center;white-space:normal;font:400 14.5px/17.5px 'DM Sans';color:#4D6E86\">__BAD__</div><button class=\"b \" data-a=\"go:choice\" data-k=\"fb2b\" style=\"left:308px;top:278px;width:258px;height:48px;background:#029D59;color:#fff;font-size:15px\">TRY AGAIN</button><button class=\"morel\" data-a=\"card\" style=\"left:223px;top:362px;width:428px;height:30px\">More about this rule&nbsp;&rarr;</button>"}, "good": {"w": 874, "h": 402, "html": "<img class=\"art\" id=\"bgimg\" src=\"art/Good.svg\" style=\"left:0;top:0;width:874px;height:402px\" alt=\"\"><button class=\"hot go\" data-a=\"next\" style=\"left:308px;top:278px;width:258px;height:48px\" aria-label=\"Next crossing\"></button><button class=\"morel\" data-a=\"card\" style=\"left:223px;top:362px;width:428px;height:30px\">More about this rule&nbsp;&rarr;</button>"}, "wrong": {"w": 874, "h": 402, "html": "<img class=\"art\" id=\"bgimg\" src=\"art/Bad.svg\" style=\"left:0;top:0;width:874px;height:402px\" alt=\"\"><button class=\"hot go\" data-a=\"go:choice\" style=\"left:308px;top:278px;width:258px;height:48px\" aria-label=\"Try again\"></button><button class=\"morel\" data-a=\"card\" style=\"left:223px;top:362px;width:428px;height:30px\">More about this rule&nbsp;&rarr;</button>"}};
+const wrap=document.getElementById('wrap'),cv=document.getElementById('cv');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur='start',timers=[],raf=0,vid=null,cx=0,vidcx=-1,picked=null,ordered={};
+const X=[{n:1,name:'Kraneweg',src:['video/kraneweg.webm','video/kraneweg.mp4'],ok:'wait',good:'good',bad:'wrong',last:'',
+  card:'01_shark_teeth',cardName:'SHARK TEETH',
+  users:[{id:'cyc',label:'Cyclist from the right',x:788,y:163},{id:'you',label:'You',x:430,y:400},{id:'car',label:'Turning car',x:323,y:141}],
+  order:['cyc','you','car'],
+  rv:{wait:{move:['cyc'],stay:'you',lab:'SAFE',col:'#029D59',sub:'You waited. The cyclist from the right went first.'},
+      go:{move:['cyc','you'],hit:[468,186],path:{cyc:'M788 163 L486 182',you:'M430 400 L456 200'},lab:'NEAR MISS!',col:'#EA2430',sub:'You both rode on. The cyclist from the right had right of way.'},
+      path:{cyc:'M788 163 L318 190',you:'M430 400 L462 186'}}},
+ {n:2,name:'Wilhelminakade',src:['video/wilhelminakade.webm','video/wilhelminakade.mp4'],ok:'go',good:'good2',bad:'wrong2',last:'art/w_last.jpg',
+  gt:'The shark teeth point at the car, so you go first. Keep an eye on the driver and check that the car stops.',
+  bt:'Here the shark teeth point at the car, not at you. The car has to wait, so you can go.',
+  card:'01_shark_teeth',cardName:'SHARK TEETH',
+  users:[{id:'you',label:'You',x:620,y:415},{id:'car',label:'Car with shark teeth',x:112,y:212}],
+  order:['you','car'],
+  rv:{go:{move:['car','you'],stop:'car',lab:'SAFE',col:'#029D59',sub:'The car stopped at the shark teeth and let you go first.'},
+      wait:{move:['car'],stop:'car',stay:'you',lab:'BOTH WAITING',col:'#013152',sub:'The car stopped for you, but you waited too. You could have gone.'},
+      path:{car:'M112 212 L282 250',you:'M620 415 L586 196'}}},
+];
+function sqHtml(n){let h='';for(let i=1;i<=5;i++)h+='<i class="'+(i===n?'on':i<n?'done':'')+'">'+i+'</i>';return h}
+function fill(h){const c=X[cx];return h.split('__N__').join(c.n).split('__NAME__').join(c.name).split('__SQ__').join(sqHtml(c.n)).split('__LAST__').join(c.last).split('__GOOD__').join(c.gt||'').split('__BAD__').join(c.bt||'')}
+const BW=874,BH=402;
+function scaleLayer(L){const w=wrap.clientWidth;L.style.transform='scale('+(w/L._w)+')'}
+function fit(){const k=Math.min(innerWidth/BW,innerHeight/BH);wrap.style.width=BW*k+'px';wrap.style.height=BH*k+'px';cv.querySelectorAll('.layer').forEach(scaleLayer)}
+addEventListener('resize',fit);
+function later(f,ms){timers.push(setTimeout(f,ms))}
+function ensureVideo(){if(!vid){vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.preload='auto'}if(vidcx!==cx){vidcx=cx;vid.innerHTML=X[cx].src.map(u=>'<source src="'+u+'" type="video/'+(u.endsWith('webm')?'webm':'mp4')+'">').join('');vid.load()}return vid}
+let gen=0;
+async function go(k){
+  timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);cur=k;document.body.dataset.s=k;const my=++gen;
+  const s=SC[k];
+  const bg=['video','choice','order','reveal'].includes(k);
+  const olds=[...cv.querySelectorAll('.layer')];
+  olds.forEach(o=>{o.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));o.style.pointerEvents='none'});
+  const L=document.createElement('div');L.className='layer';L._w=s.w;L.style.width=s.w+'px';L.style.height=s.h+'px';L.style.opacity='0';
+  L.innerHTML=fill(s.html)+'<div class="toast" id="toast" role="status"></div>';
+  if(bg){const v=ensureVideo();L.insertBefore(v,L.firstChild)}
+  scaleLayer(L);cv.appendChild(L);
+  if(k==='order')setupOrder(L);if(k==='reveal')setupReveal(L);
+  const imgs=[...L.querySelectorAll('img')];
+  await Promise.race([Promise.all(imgs.map(i=>i.decode?i.decode().catch(()=>{}):0)),new Promise(r=>setTimeout(r,700))]);
+  if(my!==gen)return;
+  requestAnimationFrame(()=>{L.style.opacity='1'});
+  setTimeout(()=>olds.forEach(o=>o.remove()),RM?0:260);
+  if(k==='reveal')later(()=>playReveal(L),RM?0:350);
+  if(k==='video'){
+    const v=vid;v.currentTime=0;v.play().catch(()=>{});const vb=document.getElementById('vb');
+    const upd=()=>{if(v.duration)vb.style.width=(v.currentTime/v.duration*100)+'%';if(cur==='video'&&!v.ended)raf=requestAnimationFrame(upd)};raf=requestAnimationFrame(upd);
+    v.onended=()=>{if(cur==='video')go('choice')};
+    document.getElementById('skip').onclick=e=>{e.stopPropagation();go('choice')};
+    later(()=>{if(cur==='video'&&(!v.duration||v.paused))go('choice')},16000);
+  } else if(bg){const v=vid;v.pause();const end=()=>{if(v.duration&&v.currentTime<v.duration-0.2)v.currentTime=v.duration-0.05};if(v.readyState>=1)end();else v.addEventListener('loadedmetadata',end,{once:true});v.load&&v.readyState===0&&v.load()}
+  if(k==='loading'){const lb=document.getElementById('lb'),bk=document.getElementById('lbike'),t0=performance.now(),dur=RM?400:2600;
+    ensureVideo().load();
+    const f=n=>{const t=Math.min(1,(n-t0)/dur);lb.setAttribute('stroke-dasharray',(t*100)+' 100');bk.style.transform='translateX('+(t*313)+'px)';if(t<1)raf=requestAnimationFrame(f);else later(()=>go('intro'),250)};raf=requestAnimationFrame(f)}
+}
+let busy=false,filled=false;
+function typeFields(){
+  if(busy||filled)return;busy=true;const seq=['Home','Zernike Campus'];let k=0;
+  const next=()=>{if(k>=seq.length){later(()=>{busy=false;filled=true;document.getElementById('bgimg2').style.opacity='1';const sh=document.getElementById('show');sh.dataset.a='go:route';sh.classList.remove('off')},250);return}
+    const el=document.getElementById('ph'+k),txt=seq[k];el.style.display='flex';el.classList.add('typing');el.textContent='';let n=0;
+    const step=()=>{el.textContent=txt.slice(0,++n);if(n<txt.length)later(step,RM?0:70);else{el.classList.remove('typing');k++;later(next,300)}};later(step,150)};
+  next();
+}
+
+function lpos(L,e){const r=L.getBoundingClientRect(),k=r.width/L._w;return [(e.clientX-r.left)/k,(e.clientY-r.top)/k]}
+let place={},tries=0,selTk=null;
+function trayPos(i,n){return [78+i*56,402]}
+function setupOrder(L){
+  const c=X[cx],box=L.querySelector('#ord'),n=c.order.length;place={};tries=0;selTk=null;
+  let h='<div class="tray" style="left:70px;width:'+(n*56+4)+'px"></div>';
+  c.users.forEach(u=>{h+='<button class="tg" data-u="'+u.id+'" aria-label="'+u.label+'" title="'+u.label+'" style="left:'+(u.x-34)+'px;top:'+(u.y-34)+'px"></button>'});
+  c.order.forEach((_,i)=>{const [x,y]=trayPos(i,n);h+='<button class="tk" data-n="'+(i+1)+'" aria-label="Number '+(i+1)+'" style="left:'+x+'px;top:'+y+'px">'+(i+1)+'</button>'});
+  box.innerHTML=h;
+  const tks=[...box.querySelectorAll('.tk')],tgs=[...box.querySelectorAll('.tg')];
+  const home=t=>{const i=+t.dataset.n-1,[x,y]=trayPos(i,n);t.style.left=x+'px';t.style.top=y+'px';for(const u in place)if(place[u]===t.dataset.n)delete place[u]};
+  const putOn=(t,u)=>{const usr=c.users.find(z=>z.id===u);if(place[u]&&place[u]!==t.dataset.n){home(tks[+place[u]-1])}
+    for(const k in place)if(place[k]===t.dataset.n)delete place[k];place[u]=t.dataset.n;t.style.left=(usr.x-22)+'px';t.style.top=(usr.y-22)+'px';upd()};
+  const upd=()=>{const ck=L.querySelector('[data-a="check"]');ck.classList.toggle('off',Object.keys(place).length<n)};
+  const near=(x,y)=>{let best=null,bd=75;c.users.forEach(u=>{const d=Math.hypot(u.x-x,u.y-y);if(d<bd){bd=d;best=u.id}});return best};
+  tks.forEach(t=>{
+    t.addEventListener('pointerdown',e=>{if(L._lock)return;e.preventDefault();t.setPointerCapture(e.pointerId);const [px,py]=lpos(L,e);const ox=px-parseFloat(t.style.left),oy=py-parseFloat(t.style.top);let moved=false;t.classList.add('drag');
+      const mv=ev=>{const [x,y]=lpos(L,ev);if(Math.hypot(x-px,y-py)>4)moved=true;t.style.left=(x-ox)+'px';t.style.top=(y-oy)+'px';const u=near(x-ox+22,y-oy+22);tgs.forEach(g=>g.classList.toggle('hov',g.dataset.u===u))};
+      const up=ev=>{t.removeEventListener('pointermove',mv);t.removeEventListener('pointerup',up);t.classList.remove('drag');tgs.forEach(g=>g.classList.remove('hov'));
+        if(!moved){t.style.left=t._l;t.style.top=t._t;tks.forEach(z=>z.classList.remove('pick'));if(selTk===t){selTk=null}else{selTk=t;t.classList.add('pick')}return}
+        const u=near(parseFloat(t.style.left)+22,parseFloat(t.style.top)+22);if(u)putOn(t,u);else home(t);selTk=null;tks.forEach(z=>z.classList.remove('pick'))};
+      t._l=t.style.left;t._t=t.style.top;t.addEventListener('pointermove',mv);t.addEventListener('pointerup',up)});
+    t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tks.forEach(z=>z.classList.remove('pick'));selTk=t;t.classList.add('pick')}})});
+  tgs.forEach(g=>g.addEventListener('click',()=>{if(selTk&&!L._lock){putOn(selTk,g.dataset.u);selTk.classList.remove('pick');selTk=null}}));
+  L._home=home;L._tks=tks;L._putOn=putOn;
+}
+function doCheck(){
+  const L=[...cv.querySelectorAll('.layer')].pop(),c=X[cx],sub=L.querySelector('#osub');if(!L._tks||L._lock)return;
+  let allOk=c.order.every((u,i)=>place[u]===String(i+1));
+  if(allOk){L._lock=true;L._tks.forEach(t=>t.classList.add('ok'));sub.classList.remove('bad');sub.textContent='Correct! Now see what happens.';later(()=>{ordered[cx]=true;go('reveal')},RM?300:1100);return}
+  tries++;L._lock=true;
+  const bad=L._tks.filter(t=>{const u=Object.keys(place).find(k=>place[k]===t.dataset.n);return c.order[+t.dataset.n-1]!==u});
+  bad.forEach(t=>t.classList.add('bad'));
+  if(tries>=2){sub.classList.remove('bad');sub.textContent='Here is the right order.';
+    later(()=>{bad.forEach(t=>t.classList.remove('bad'));c.order.forEach((u,i)=>L._putOn(L._tks[i],u));L._tks.forEach(t=>t.classList.add('ok'))},700);
+    later(()=>{ordered[cx]=true;go('reveal')},RM?900:2400);return}
+  sub.classList.add('bad');sub.textContent='Not quite. Look again at the shark teeth and try once more.';
+  later(()=>{bad.forEach(t=>{t.classList.remove('bad');L._home(t)});L._lock=false;L.querySelector('[data-a="check"]').classList.add('off')},900);
+}
+function setupReveal(L){
+  const c=X[cx],r=c.rv,mode=r[picked],svg=L.querySelector('#rv'),m=L.querySelector('#rvm');
+  let s='<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1L8 5L1 9Z" fill="#FAA3B3"/></marker></defs>';
+  mode.move.forEach(u=>{s+='<path class="rp" data-u="'+u+'" d="'+((mode.path&&mode.path[u])||r.path[u])+'" fill="none" stroke="#FAA3B3" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="opacity:.95"/>'});
+  svg.innerHTML=s;
+  let h='';c.order.forEach((u,i)=>{const usr=c.users.find(z=>z.id===u);h+='<div class="tk static ok" data-u="'+u+'" style="left:'+(usr.x-22)+'px;top:'+(usr.y-22)+'px">'+(i+1)+'</div>'});m.innerHTML=h;
+}
+function playReveal(L){
+  if(cur!=='reveal')return;const c=X[cx],r=c.rv,mode=r[picked],svg=L.querySelector('#rv');
+  const paths=[...svg.querySelectorAll('.rp')],t0=performance.now(),dur=RM?10:1800;
+  const step=n=>{if(cur!=='reveal')return;const t=Math.min(1,(n-t0)/dur),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    paths.forEach(p=>{const u=p.dataset.u;p.setAttribute('stroke-dasharray',(e*100)+' 100');const len=p.getTotalLength(),pt=p.getPointAtLength(len*e);const mk=L.querySelector('#rvm [data-u="'+u+'"]');if(mk){mk.style.left=(pt.x-22)+'px';mk.style.top=(pt.y-22)+'px'}});
+    if(t<1)raf=requestAnimationFrame(step);else done()};
+  const done=()=>{
+    paths.forEach(p=>p.setAttribute('marker-end','url(#ah)'));
+    if(mode.hit){const [x,y]=mode.hit;svg.insertAdjacentHTML('beforeend','<g transform="translate('+x+' '+y+')"><circle class="burst" r="20" fill="none" stroke="#EA2430" stroke-width="6"/><circle r="26" fill="#EA2430"/><text y="10" text-anchor="middle" fill="#fff" style="font:800 30px \'Exo 2\'">!</text></g>');
+      const b=svg.querySelector('.burst');if(b&&b.animate)b.animate([{r:20,opacity:1},{r:70,opacity:0}],{duration:900,iterations:2})}
+    if(mode.stop){const u=c.users.find(z=>z.id===mode.stop),p=svg.querySelector('.rp[data-u="'+mode.stop+'"]'),pt=p.getPointAtLength(p.getTotalLength());
+      svg.insertAdjacentHTML('beforeend','<g transform="translate('+(pt.x+34)+' '+(pt.y-44)+')"><rect x="-32" y="-15" width="64" height="30" rx="4" fill="#EA2430"/><text y="7" text-anchor="middle" fill="#fff" style="font:800 17px \'Exo 2\'">STOP</text></g>')}
+    if(mode.stay){const u=c.users.find(z=>z.id===mode.stay);
+      svg.insertAdjacentHTML('beforeend','<g transform="translate('+(u.x+62)+' '+(u.y-6)+')"><rect x="-34" y="-15" width="68" height="30" rx="4" fill="#013152" stroke="#fff" stroke-width="2"/><text y="7" text-anchor="middle" fill="#fff" style="font:800 17px \'Exo 2\'">WAIT</text></g>')}
+    const rl=L.querySelector('#rl'),rs=L.querySelector('#rsub');rl.textContent=mode.lab;rl.style.background=mode.col;rl.style.opacity='1';rs.textContent=mode.sub;rs.style.opacity='1';
+    later(()=>{const b=L.querySelector('[data-a="result"]');if(b)b.classList.remove('hide')},RM?0:600)};
+  raf=requestAnimationFrame(step);
+}
+function openCard(){
+  const L=[...cv.querySelectorAll('.layer')].pop(),c=X[cx];if(L.querySelector('.modal'))return;
+  const d=document.createElement('div');d.className='modal';d.setAttribute('role','dialog');d.setAttribute('aria-label','Rule card');
+  d.innerHTML='<img id="cimg" src="cards/'+c.card+'_achterkant.png" alt="Rule card: '+c.cardName+'"><button class="flip" aria-label="Flip card"></button>'
+   +'<div class="t" style="left:448px;top:74px;font:800 26px \'Exo 2\';color:#fff">'+c.cardName+'</div>'
+   +'<div class="t" style="left:448px;top:114px;width:300px;white-space:normal;font:400 15px/1.45 \'DM Sans\';color:#fff">This is the rule card for this crossing. Click the card to flip it. Keep all six cards as a handy reminder.</div>'
+   +'<a class="mdl" href="cards/MakeYourMove_rule_cards.pdf" download style="left:448px;top:226px;width:262px;height:46px">DOWNLOAD ALL CARDS (PDF)</a>'
+   +'<button class="mx" data-a="mclose" aria-label="Close">&times;</button>';
+  L.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));d.querySelector('.mdl').addEventListener('click',dlCards);
+  let back=true;d.querySelector('.flip').onclick=e=>{e.stopPropagation();back=!back;d.querySelector('#cimg').src='cards/'+c.card+(back?'_achterkant':'_voorkant')+'.png'};
+  d.addEventListener('click',e=>{if(e.target===d)closeCard()});
+}
+let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+function dlCards(e){if(!DL)return;e.preventDefault();const a=e.currentTarget;
+  fetch(a.getAttribute('href')).then(r=>r.blob()).then(b=>DL.save({filename:'MakeYourMove_rule_cards.pdf',data:b})).catch(err=>{if(err&&err.code==='declined')return;toast('Download is not available here')})}
+function closeCard(){const m=cv.querySelector('.modal');if(m){m.classList.remove('on');setTimeout(()=>m.remove(),200)}}
+
+function toast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('on');later(()=>t.classList.remove('on'),1800)}
+cv.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b){if(cur==='loading')go('intro');return}
+  const [t,v]=b.dataset.a.split(':');
+  if(t==='go'){if(cur==='start')full(true);if(v==='loading'&&cur==='route'){cx=0;ordered={}}if(v==='choose'){filled=false;busy=false}go(v)}
+  else if(t==='pick'){picked=v;go(ordered[cx]?'reveal':'order')}
+  else if(t==='check')doCheck();
+  else if(t==='result')go(picked===X[cx].ok?X[cx].good:X[cx].bad);
+  else if(t==='card')openCard();
+  else if(t==='mclose')closeCard();
+  else if(t==='next'){picked=null;if(cx<X.length-1){cx++;go('loading')}else{cx=0;go('route')}}
+  else if(t==='type')typeFields();
+  else if(t==='toast')toast('Fill in From and To first');
+});
+function full(on){const d=document.documentElement;try{if(on&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+document.getElementById('fs').onclick=()=>full(!document.fullscreenElement);
+addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')full(!document.fullscreenElement);if(e.key==='r'||e.key==='R'){filled=false;busy=false;cx=0;ordered={};go('start')}if(e.key==='Escape')closeCard();});
+['../cards/01_shark_teeth_achterkant.png','../cards/01_shark_teeth_voorkant.png','w_last.jpg','fietser','fietser_licht','start_page','Choose_route1','show_route_on','Your_route','Loading_page','Good','Bad'].forEach(n=>{const i=new Image();i.src='art/'+(n.includes('.')?n:n+'.svg');(window._pre=window._pre||[]).push(i);i.decode&&i.decode().catch(()=>{})});
+const q=new URLSearchParams(location.search).get('s');
+fit();go(q&&SC[q]?q:'start');
+}</script></body></html>
